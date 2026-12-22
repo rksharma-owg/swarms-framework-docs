@@ -25,7 +25,9 @@ pip install -U swarms
 | `ExpertPanelDiscussion` | Expert panel with a moderator guiding rounds | Professional discussions, expert opinions |
 
 <Note>
-  None of these orchestrators records the task itself, so the first recorded message is the first agent's reply. The default `output_type="str-all-except-first"` leaves that reply out and joins the rest without speaker names. Pass `output_type="str"` for a labelled transcript of every turn, or `"list"` to iterate messages.
+  `OneOnOneDebate` and `one_on_one_debate` default to `output_type="str"`. The transcript starts with the first agent's answer and excludes your task. To keep the previous format, pass `output_type="str-all-except-first"`. It skips the opening answer and joins the remaining replies with newlines, without speaker names.
+
+  `ExpertPanelDiscussion` still defaults to `"str-all-except-first"`. Pass `output_type="str"` to include the moderator's opening message and label each turn.
 </Note>
 
 ## OneOnOneDebate
@@ -48,8 +50,8 @@ Only each speaker's final answer is recorded and passed on, so the context does 
   Optional image passed to each agent's `run()` call.
 </ParamField>
 
-<ParamField path="output_type" type="str" default="str-all-except-first">
-  Format for the returned conversation history.
+<ParamField path="output_type" type="str" default="str">
+  Returns every turn as `Name: answer`, separated by blank lines. Use `"list"` to iterate over the messages.
 </ParamField>
 
 ### run()
@@ -84,7 +86,6 @@ agent2 = Agent(agent_name="Philosopher2", model_name="gpt-5.4", output_type="fin
 debate = OneOnOneDebate(
     max_loops=3,
     agents=[agent1, agent2],
-    output_type="str",
 )
 
 result = debate.run("Is artificial intelligence consciousness possible?")
@@ -101,7 +102,7 @@ def one_on_one_debate(
     task: str = None,
     agents: list[Union[Agent, Callable]] = None,
     img: str = None,
-    output_type: str = "str-all-except-first",
+    output_type: str = "str",
 ) -> list
 ```
 
@@ -121,8 +122,8 @@ def one_on_one_debate(
   Optional image passed to each agent's `run()` call.
 </ParamField>
 
-<ParamField path="output_type" type="str" default="str-all-except-first">
-  Format for the returned conversation history.
+<ParamField path="output_type" type="str" default="str">
+  Returns every turn as `Name: answer`, separated by blank lines. Use `"list"` to iterate over the messages.
 </ParamField>
 
 ```python
@@ -136,7 +137,6 @@ transcript = one_on_one_debate(
     max_loops=4,
     task="Will open-weight models match frontier models within two years?",
     agents=[optimist, skeptic],
-    output_type="str",
 )
 print(transcript)
 ```

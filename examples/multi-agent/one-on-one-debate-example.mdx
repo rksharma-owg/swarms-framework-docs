@@ -64,16 +64,16 @@ Tell each agent to reply only as itself. Without that, models sometimes start wi
 
 ## 3. Read the transcript
 
-The transcript does not include your task. Its first message is the first agent's opening turn. That matters for `output_type`:
+By default, both the class and the function return a string that labels each turn with the speaker's name. Your task stays out of the transcript, so even with `max_loops=1` you get the first agent's answer.
 
 | `output_type` | Returns |
 |---|---|
-| `"str-all-except-first"` (default) | Every turn's text except the first, so the opening turn is dropped, with no speaker names |
-| `"str"` | Every turn as `Name: text`, separated by blank lines |
+| `"str"` (default) | Every turn as `Name: answer`, separated by blank lines |
+| `"str-all-except-first"` | All replies after the opening answer, joined by newlines without speaker names |
 | `"list"` | A list of `{"role", "content"}` dicts, one per turn |
 | `"final"` | The last turn's text |
 
-For a readable record, use `"str"` or `"list"`.
+To keep the previous format, pass `output_type="str-all-except-first"`. With only one turn, this returns an empty string.
 
 ## 4. Use the function form
 
@@ -102,7 +102,6 @@ transcript = one_on_one_debate(
     max_loops=3,
     task="Will most new code be written by AI agents by 2028?",
     agents=[optimist, skeptic],
-    output_type="str",
 )
 print(transcript)
 ```
