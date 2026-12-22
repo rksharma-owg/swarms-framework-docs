@@ -1,0 +1,39 @@
+name: Swarms 2245 docs preflight
+
+on:
+  push:
+    branches: [validation/swarms-2245]
+    paths: ['.github/workflows/swarms-2245-preflight.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: Mintlify build and links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 4cae245993ae1caf7a104d11eceee7480587f583
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify candidate and upstream base
+        run: |
+          test "$(git rev-parse HEAD)" = 4cae245993ae1caf7a104d11eceee7480587f583
+          test "$(git rev-parse HEAD^)" = b25d79bbe2ded9666d95962d8a218ec1d8f72ecd
+          git log -2 --format='%H %s'
+          git diff --check HEAD^ HEAD
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.21.0'
+      - name: Install Mintlify
+        id: install
+        run: npm install --prefix "$RUNNER_TEMP/swarms-mint" --no-audit --no-fund mint@4.3.204
+      - name: Build and validate
+        if: steps.install.outcome == 'success'
+        run: '"$RUNNER_TEMP/swarms-mint/node_modules/.bin/mint" validate'
+      - name: Check links
+        if: steps.install.outcome == 'success'
+        run: '"$RUNNER_TEMP/swarms-mint/node_modules/.bin/mint" broken-links'
